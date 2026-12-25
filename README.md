@@ -17,8 +17,7 @@ The app here is a **later, lightweight web rewrite** of the dissertation chatbot
 | Combination | Majority vote | Weighted probability average |
 | Small talk | DialoGPT | Rules, with optional Gemini / OpenAI-compatible API |
 
-`experiments/reproduce_report.py` reconstructs the dissertation's six-model vote. See
-[docs/CROSS_VERIFICATION.md](docs/CROSS_VERIFICATION.md) for how the report, slides and code compare.
+`experiments/reproduce_report.py` reconstructs the dissertation's six-model vote.
 
 ## Run
 
