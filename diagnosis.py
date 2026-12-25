@@ -238,64 +238,103 @@ DISEASE_INFO: dict[str, str] = {
 }
 
 # Red-flag rules checked on clause-level text with negation awareness.
+# Deliberately broad: a needless warning costs less than a missed emergency.
+_URGENT = " Seek emergency care now."
 RED_FLAG_RULES: list[tuple[str, re.Pattern[str]]] = [
-    (
-        "Chest pain spreading to the arm, neck, jaw, or back can signal a heart emergency. Seek immediate emergency care.",
-        re.compile(r"chest\s+(?:pain|discomfort|pressure|tightness).{0,45}\b(?:arm|jaw|neck)\b", re.I),
-    ),
-    (
-        "Difficulty breathing or throat tightness/swelling can be life-threatening (e.g., severe asthma or anaphylaxis). Seek emergency care right away.",
-        re.compile(
-            r"(?:can'?t|cannot|unable to|hard to|difficult(?:y)?|trouble|not able to)\s+breath|"
-            r"throat\s+(?:feels?\s+)?(?:a bit\s+)?(?:tight|swollen|swelling|closing)|"
-            r"swelling.{0,20}throat|shortness of breath",
-            re.I,
+    (message + _URGENT, re.compile(pattern, re.I))
+    for message, pattern in (
+        (
+            "Chest pain or pressure can signal a heart or lung emergency.",
+            r"chest\s+(?:\w+\s+){0,2}?(?:pain|hurts?|hurting|pressure|tightness|discomfort|heaviness)|"
+            r"(?:pain|pressure|tightness|heaviness)\s+(?:in|on|across)\s+(?:my\s+|the\s+)?chest|"
+            r"(?:arm|jaw)\s+and\s+(?:my\s+)?chest\s+(?:\w+\s+)?(?:hurts?|ache)|\bheart attack\b",
         ),
-    ),
-    (
-        "Vomiting blood or passing black, tarry stools may indicate internal bleeding. Seek urgent medical attention.",
-        re.compile(
-            r"(?:blood|bloody).{0,15}vomit|vomit.{0,15}blood|(?:dark|black).{0,15}tarry\s+stool|tarry.{0,10}(?:black|dark)\s+stool",
-            re.I,
+        (
+            "Trouble breathing can be life-threatening.",
+            r"(?:can'?t|cannot|can not|unable to|not able to|hard to|struggling to|difficult(?:y)?(?: in)?|trouble)\s+breath|"
+            r"shortness of breath|short of breath|gasping|choking|\bsuffocat",
         ),
-    ),
-    (
-        "Sudden vision loss or blurred vision with eye pain/forehead rash needs urgent medical evaluation to protect your sight.",
-        re.compile(r"(?:sudden|considerabl\w*|significant\w*)?\s*(?:loss of|lost)\s+(?:my\s+)?(?:vision|sight)|eye.{0,30}(?:blurry|blurred)\s+vision|vision.{0,20}blurry.{0,30}blind", re.I),
-    ),
-    (
-        "High fever paired with confusion or severe drowsiness requires prompt emergency evaluation.",
-        re.compile(r"(?:high\s+)?(?:fever|temperature).{0,50}\b(?:confus\w*|deliri\w*|unconscious|faint\w*)|(?:confus\w*|faint\w*).{0,50}(?:fever|temperature)", re.I),
-    ),
+        (
+            "Swelling of the throat, tongue, lips or face can be a severe allergic reaction.",
+            r"throat\s+(?:(?!not\b|no\b)\w+\s+){0,3}?(?:tight|swollen|swelling|closing)|swelling.{0,20}throat|"
+            r"(?:lips?|tongue|face)\s+(?:(?!not\b|no\b)\w+\s+){0,2}?(?:swelling|swollen|swelled)|"
+            r"(?:swelling|swollen)\s+(?:of\s+)?(?:my\s+)?(?:lips?|tongue|face)",
+        ),
+        (
+            "These can be signs of a stroke.",
+            r"slurr\w*\s+(?:speech|words)|(?:speech|words).{0,15}slurr|face\s+(?:is\s+)?droop|drooping\s+face|"
+            r"(?:weak\w*|numb\w*|paraly\w*).{0,30}\bone side\b|\bone side\b.{0,30}(?:weak|numb|paraly)",
+        ),
+        (
+            "Bringing up blood, or black or tarry stools, can mean internal bleeding.",
+            r"(?:vomit\w*|throw\w*\s+up|threw\s+up|cough\w*(?:\s+up)?|puk\w*)\s+(?:\w+\s+)?blood|"
+            r"blood\w*.{0,15}vomit|vomit\w*.{0,25}\bblood|"
+            r"(?:black|tarry)(?:\s+and)?(?:\s+tarry)?\s+(?:stools?|poop)|(?:stools?|poop)\s+(?:(?!not\b|no\b)\w+\s+){0,2}?(?:black|tarry)",
+        ),
+        (
+            "Sudden or severe loss of vision needs urgent attention to protect your sight.",
+            r"(?:loss of|lost|losing)\s+(?:my\s+)?(?:vision|sight)|sudden\w*.{0,20}(?:blind|vision)|"
+            r"eye.{0,30}(?:blurry|blurred)\s+vision|vision.{0,20}blurry.{0,30}blind",
+        ),
+        (
+            "A sudden or extremely severe headache can be an emergency.",
+            r"worst headache|thunderclap|sudden\w*\s+(?:and\s+)?severe\s+headache",
+        ),
+        (
+            "Fainting, seizures or loss of consciousness need urgent assessment.",
+            r"\bfainted\b|passed out|\bunconscious|lost consciousness|\bseizure|convulsion",
+        ),
+        (
+            "High fever with confusion or severe drowsiness needs prompt evaluation.",
+            r"(?:fever|temperature).{0,50}\b(?:confus\w*|deliri\w*|faint\w*)|(?:confus\w*|deliri\w*).{0,50}(?:fever|temperature)",
+        ),
+    )
 ]
+RED_FLAG_RULES.append(
+    (
+        "If you are thinking of harming yourself, please contact emergency services or a crisis line "
+        "now (in India, Tele-MANAS: 14416) and tell someone near you.",
+        re.compile(r"suicid|kill(?:ing)? myself|end(?:ing)? my life|want to die|(?:harm|hurt)(?:ing)? myself on purpose", re.I),
+    )
+)
 
+# A negation only cancels a warning when nothing below separates it from the symptom.
+_NEG_SCOPE_BREAK = re.compile(r",|\band\s+(?=i\b|my\b)|\band\s+now\b")
 _NEG_CLAUSE_RE = re.compile(
-    r"\b(?:no|not|never|without|don'?t have|doesn'?t have|haven'?t had|denied|denies)\s+(?:any\s+)?",
+    r"\b(?:no|not|never|without|don'?t|doesn'?t|haven'?t|hasn'?t|didn'?t|denied|denies)\b(?!\s+only)",
+    re.I,
+)
+
+# Input must mention the body or a recognisable symptom before a condition is suggested.
+_MEDICAL_ANCHOR = re.compile(
+    r"\b(?:skin|head\w*|face|eyes?|nose|mouth|lips?|tongue|throat|neck|chest|back|stomach|belly|tummy|abdom\w*|"
+    r"arms?|hands?|fingers?|legs?|calf|calves|knees?|feet|foot|toes?|joints?|muscles?|elbows?|scalp|hair|nails?|"
+    r"anus|rectum|heart|lungs?|body|veins?|urin\w*|pee\w*|stools?|bowel\w*|motions?|appetite|weight|sleep\w*|"
+    r"fever\w*|feverish|cough\w*|cold|rash\w*|itch\w*|pains?|painful|aches?|aching|sore\w*|vomit\w*|nause\w*|"
+    r"diarrh\w*|constipat\w*|dizz\w*|fatigue\w*|tired\w*|exhaust\w*|weak\w*|chills?|shiver\w*|sweat\w*|sneez\w*|"
+    r"phlegm|mucus|wheez\w*|breath\w*|blister\w*|pimples?|acne|blackheads?|swell\w*|swollen|bruis\w*|cramp\w*|"
+    r"jaundice|blood\w*|bleed\w*|heartburn|acid\w*|indigestion|bloat\w*|numb\w*|tingl\w*|palpitat\w*|vision|"
+    r"eyesight|visual|menstrua\w*|monthly cycle|vaginal|sex|mood\w*|concentrat\w*|focus(?:ed)?|remember\w*|"
+    r"mental clarity|brain fog|buttocks?|breakouts?|"
+    r"thirst\w*|hung(?:er|ry)|dandruff|lymph|sinus\w*|congest\w*|infection)\b",
     re.I,
 )
 
 
 def detect_red_flags(text: str) -> list[str]:
     """Return urgent medical warnings while respecting simple clause-level negation."""
-    clauses = re.split(r"[.;!?]+|\bbut\b|\bhowever\b", text.lower())
+    cleaned = text.lower().replace("\u2019", "'")
+    clauses = re.split(r"[.;!?]+|\bbut\b|\bhowever\b", cleaned)
     warnings: list[str] = []
-    seen: set[str] = set()
     for clause in clauses:
-        clause = clause.strip()
-        if not clause:
-            continue
         for message, pattern in RED_FLAG_RULES:
-            if message in seen:
+            if message in warnings:
                 continue
-            match = pattern.search(clause)
-            if not match:
-                continue
-            # Check a small window right before the match for negation.
-            prefix = clause[max(0, match.start() - 28): match.start()]
-            if _NEG_CLAUSE_RE.search(prefix):
-                continue
-            seen.add(message)
-            warnings.append(message)
+            for match in pattern.finditer(clause):
+                prefix = _NEG_SCOPE_BREAK.split(clause[: match.start()])[-1][-40:]
+                if not _NEG_CLAUSE_RE.search(prefix):
+                    warnings.append(message)
+                    break
     return warnings
 
 
@@ -783,7 +822,7 @@ class SymptomClassifier:
         vec, known_word_count, total_word_count = self.vectorizer.transform_one(text)
 
         # Reject empty/stopword-only, gibberish, or completely off-topic input.
-        if total_word_count == 0 or known_word_count == 0 or not vec:
+        if total_word_count == 0 or known_word_count == 0 or not vec or not _MEDICAL_ANCHOR.search(text):
             return {
                 "disease": "Unknown",
                 "confidence": 0.0,
@@ -849,7 +888,7 @@ class SymptomClassifier:
             "confidence": round(top_prob * 100.0, 1),
             "top_predictions": top_predictions,
             "is_unknown": False,
-            "message": f"Top match: {best_disease} ({round(top_prob * 100.0, 1)}% model confidence).",
+            "message": f"Top match: {best_disease} (match score {round(top_prob * 100.0, 1)} of 100, not a probability).",
             "overview": DISEASE_INFO.get(best_disease, ""),
             "red_flags": red_flags,
             "disclaimer": DISCLAIMER,

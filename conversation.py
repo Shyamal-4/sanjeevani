@@ -341,12 +341,12 @@ class HealthChatBot:
             if not result["is_unknown"]:
                 session["last_disease"] = result["disease"]
                 alts = [
-                    f"{p['disease']} ({p['probability']}%)"
+                    f"{p['disease']} (score {p['probability']})"
                     for p in result["top_predictions"][1:]
                     if p["probability"] >= 8.0
                 ]
                 reply_lines = [
-                    f"Based on what you shared, my top screening match is **{result['disease']}** ({result['confidence']}% confidence).",
+                    f"Based on what you shared, my top screening match is **{result['disease']}** (match score {result['confidence']} of 100, not a probability).",
                 ]
                 if result["overview"]:
                     reply_lines.append(result["overview"])

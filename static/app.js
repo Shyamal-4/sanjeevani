@@ -149,7 +149,7 @@
     nameEl.textContent = result.is_unknown ? "Needs More Detail (Unknown)" : result.disease;
     const confEl = document.createElement("span");
     confEl.className = "diag-conf";
-    confEl.textContent = result.is_unknown ? "Low confidence" : `${result.confidence}% match`;
+    confEl.textContent = result.is_unknown ? "Low confidence" : `Match score ${result.confidence}`;
     header.appendChild(nameEl);
     header.appendChild(confEl);
     card.appendChild(header);
@@ -173,7 +173,7 @@
         const label = document.createElement("span");
         label.textContent = `${idx + 1}. ${pred.disease}`;
         const pct = document.createElement("span");
-        pct.textContent = `${pred.probability}%`;
+        pct.textContent = `${pred.probability}`;
         meta.appendChild(label);
         meta.appendChild(pct);
 
@@ -236,7 +236,7 @@
     diagMessages.innerHTML = "";
     const { row, bubble } = createBotRow();
     bubble.textContent =
-      "Describe your symptoms in plain language (include location, duration, and severity). I'll show the top matching possibilities, confidence scores, and any urgent red-flag warnings.";
+      "Describe your symptoms in plain language (include location, duration, and severity). I'll show the top matching possibilities, match scores (not probabilities), and any urgent red-flag warnings.";
     diagMessages.appendChild(row);
   }
 

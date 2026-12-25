@@ -87,6 +87,34 @@ class TestDiagnosisEngine(unittest.TestCase):
         self.assertTrue(detect_red_flags("I am vomiting blood and have dark tarry stools"))
         self.assertEqual(detect_red_flags("I have no chest pain and no trouble breathing"), [])
 
+    def test_red_flag_phrasings(self) -> None:
+        for text in (
+            "I have crushing chest pain",
+            "my left arm and chest hurt",
+            "I have no fever, and I can't breathe",
+            "I don't have a cough and I can't breathe",
+            "My lips are swelling and I am wheezing",
+            "sudden weakness on one side and slurred speech",
+            "I am throwing up blood",
+            "I want to vomit and there is blood",
+            "my stool is black",
+            "worst headache of my life with stiff neck",
+            "I fainted",
+        ):
+            self.assertTrue(detect_red_flags(text), msg=text)
+        for text in (
+            "I don't have any trouble breathing",
+            "no chest pain",
+            "I have not fainted",
+            "my stool is not black",
+            "itchy red patches on my elbows",
+        ):
+            self.assertEqual(detect_red_flags(text), [], msg=text)
+
+    def test_off_topic_returns_unknown(self) -> None:
+        for text in ("my car engine is making a burning smell", "my phone screen has a crack"):
+            self.assertTrue(diagnose(text)["is_unknown"], msg=text)
+
 
 class TestConversationEngine(unittest.TestCase):
     def test_intents_and_history_bound(self) -> None:

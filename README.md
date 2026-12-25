@@ -62,12 +62,20 @@ python experiments/reproduce_report.py
 
 ## Data
 
-`SymptomsDisease.csv` is a cleaned dataset with 34 classes. The dissertation cites
-[Symptom2Disease on Kaggle](https://www.kaggle.com/datasets/niyarrbarman/symptom2disease) as its source.
-Ten classes have only 6 to 10 rows each, so their results are much less reliable.
+`SymptomsDisease.csv` is a cleaned dataset with 1,272 rows and 34 classes. The dissertation cites
+[Symptom2Disease on Kaggle](https://www.kaggle.com/datasets/niyarrbarman/symptom2disease) as its source,
+but that dataset covers only 24 of these conditions. The source of the other 10 classes (92 rows) is not yet
+documented: Contact Dermatitis, Vitiligo, Ringworm, Eczema, Scabies, Folliculitis, Hives, Athlete's Foot,
+Rosacea and Shingles. They have only 6 to 10 rows each, so their results are much less reliable.
 
 ## Limitations
 
 - Always picks from 34 conditions, though it can answer "Unknown" for unclear input.
-- Emergency warnings are simple pattern rules and will miss phrasings.
+- Emergency warnings are simple English pattern rules. They will miss phrasings and can warn needlessly.
+- Match scores come from a hand-weighted ensemble and are not calibrated probabilities.
 - Not clinically validated.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The licence does not cover the dataset or the
+image and audio files in `static/assets/`, which keep their original terms.
