@@ -1,0 +1,6 @@
+# Sanjeevani requires NO third-party packages.
+# Python 3.9+ standard library only (total runtime footprint: ~0 MB extra).
+#
+# Optional: set one of these environment variables to enable cloud/local LLM chat:
+#   GEMINI_API_KEY (+ optional GEMINI_MODEL)
+#   OPENAI_API_KEY (+ optional OPENAI_MODEL, OPENAI_BASE_URL)

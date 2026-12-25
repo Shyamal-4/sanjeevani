@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sanjeevani — Medical Assistant &amp; Symptom Screening</title>
+  <link rel="icon" type="image/webp" href="/assets/logo.webp" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <main class="app-shell" role="application" aria-label="Sanjeevani Medical Assistant">
+    <!-- Screen 1: Welcome / Main -->
+    <section id="screen-main" class="screen screen-main active" aria-labelledby="welcome-title">
+      <div class="welcome-top">
+        <button id="audio-toggle-main" class="icon-pill" type="button" aria-label="Play welcome greeting" title="Play welcome greeting">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="audio-label-main">Greeting</span>
+        </button>
+        <span id="status-badge-main" class="mode-badge">Offline · 34 conditions</span>
+      </div>
+
+      <div class="welcome-hero">
+        <div class="logo-ring">
+          <img src="/assets/logo.webp" alt="Sanjeevani medical emblem" class="hero-logo" width="144" height="144" />
+        </div>
+        <h1 id="welcome-title" class="hero-title">Sanjeevani</h1>
+        <p class="hero-byline">Built by Shyamal</p>
+        <p class="hero-subtitle">Your lightweight medical assistant to chat about health concerns and screen symptoms across 34 conditions.</p>
+
+        <div class="mascot-card">
+          <img src="/assets/smile.jpg" alt="Friendly assistant icon" class="mascot-img" width="64" height="64" />
+          <p>I'll help guide you through your symptoms — fast, private, and right in your browser.</p>
+        </div>
+
+        <div class="welcome-actions">
+          <button id="btn-start-chat" class="btn-primary" type="button">
+            <span>LET'S CHAT</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <button id="btn-start-diagnosis" class="btn-secondary" type="button">
+            Go straight to Diagnosis
+          </button>
+        </div>
+      </div>
+
+      <p class="disclaimer-bar">
+        Informational screening only — not a medical diagnosis. For emergencies (chest pain, trouble breathing, severe bleeding), seek immediate care.
+      </p>
+    </section>
+
+    <!-- Screen 2: Conversation -->
+    <section id="screen-chats" class="screen screen-chat" aria-labelledby="chat-title" hidden>
+      <header class="top-bar">
+        <button class="nav-btn btn-pink" type="button" data-nav="main" aria-label="Back to Welcome" title="Back to Welcome">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div class="bar-title-group">
+          <img src="/assets/logo.webp" alt="" class="bar-avatar" width="32" height="32" />
+          <div>
+            <h2 id="chat-title">Conversation</h2>
+            <span id="chat-mode-label" class="bar-sub">Offline mode</span>
+          </div>
+        </div>
+
+        <div class="bar-actions">
+          <button id="btn-reset-chat" class="nav-btn btn-ghost" type="button" aria-label="Clear conversation" title="Clear conversation">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+            </svg>
+          </button>
+          <button class="nav-btn btn-emerald" type="button" data-nav="diagnosis" aria-label="Open Diagnosis screen" title="Open Diagnosis screen">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="chat-messages" class="message-list" role="log" aria-live="polite"></div>
+
+      <div class="chip-row" aria-label="Quick prompts">
+        <button class="chip" type="button" data-target="chat" data-text="Hello!">Hello</button>
+        <button class="chip" type="button" data-target="chat" data-text="What is migraine?">What is migraine?</button>
+        <button class="chip" type="button" data-target="chat" data-text="I have high fever, chills, headache, and pain behind my eyes">Fever &amp; eye pain</button>
+        <button class="chip" type="button" data-target="chat" data-text="Help">Help</button>
+      </div>
+
+      <form id="chat-form" class="composer" autocomplete="off">
+        <label class="sr-only" for="chat-input">Type your message</label>
+        <input id="chat-input" class="composer-input" type="text" maxlength="2000" placeholder="Let's talk — ask a question or describe symptoms…" />
+        <button id="chat-send" class="send-btn" type="submit" aria-label="Send message">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Screen 3: Diagnosis -->
+    <section id="screen-diagnosis" class="screen screen-chat" aria-labelledby="diag-title" hidden>
+      <header class="top-bar">
+        <button class="nav-btn btn-pink" type="button" data-nav="chats" aria-label="Back to Conversation" title="Back to Conversation">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div class="bar-title-group">
+          <img src="/assets/logo.webp" alt="" class="bar-avatar" width="32" height="32" />
+          <div>
+            <h2 id="diag-title">Diagnosis Screening</h2>
+            <span id="diag-sub-label" class="bar-sub">34 supported conditions</span>
+          </div>
+        </div>
+
+        <div class="bar-actions">
+          <button id="btn-reset-diag" class="nav-btn btn-ghost" type="button" aria-label="Clear screening history" title="Clear screening history">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+            </svg>
+          </button>
+          <button class="nav-btn btn-ghost" type="button" data-nav="main" aria-label="Home" title="Welcome screen">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="diag-messages" class="message-list" role="log" aria-live="polite"></div>
+
+      <div class="chip-row" aria-label="Example symptoms">
+        <button class="chip" type="button" data-target="diag" data-text="I have itchy red scaly patches on my elbows and knees and small dents in my nails">Scaly rash &amp; nails</button>
+        <button class="chip" type="button" data-target="diag" data-text="Burning pain when urinating, frequent urges, and cloudy foul smelling urine">Burning urination</button>
+        <button class="chip" type="button" data-target="diag" data-text="Increased thirst, frequent urination, blurred vision, and fatigue">Thirst &amp; blurry vision</button>
+        <button class="chip" type="button" data-target="diag" data-text="Chest pain radiating to my jaw and left arm with shortness of breath">Chest pain alert test</button>
+      </div>
+
+      <form id="diag-form" class="composer" autocomplete="off">
+        <label class="sr-only" for="diag-input">Describe your symptoms</label>
+        <input id="diag-input" class="composer-input" type="text" maxlength="2000" placeholder="Type your symptoms (include duration, location, severity)…" />
+        <button id="diag-send" class="send-btn send-emerald" type="submit" aria-label="Analyze symptoms">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <audio id="greeting-audio" preload="none" src="/assets/Sanjeevani.mp3"></audio>
+  <script src="/app.js"></script>
+</body>
+</html>

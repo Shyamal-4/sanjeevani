@@ -1,0 +1,20 @@
+
+spaCy averaged word vectors (as in the report) (5-fold CV, 1272 rows, 34 classes)
+model     accuracy  precision  weighted
+MNB         0.7704     0.6934    0.7630
+LR          0.8868     0.8171    0.8781
+RF          0.8569     0.6739    0.8224
+KNN         0.8593     0.7187    0.8449
+MLP         0.9127     0.8174    0.9081
+SVM         0.8263     0.6109    0.7964
+Voting      0.8742     0.7923    0.8675
+
+TF-IDF (5-fold CV, 1272 rows, 34 classes)
+model     accuracy  precision  weighted
+MNB         0.8687     0.6282    0.8206
+LR          0.8836     0.6419    0.8377
+RF          0.9064     0.8161    0.8971
+KNN         0.8734     0.8037    0.8704
+MLP         0.9080     0.7922    0.9020
+SVM         0.8923     0.6611    0.8630
+Voting      0.9002     0.7902    0.8844
